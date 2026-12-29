@@ -30,8 +30,7 @@ function VentasFormEdit({ rowData, mostrarModal, cargarVentas }) {
     };
 
     try {
-      const response = await AbonoService.crearAbono(datosAbono);
-      console.log('Abono creado exitosamente:', response);
+      await AbonoService.crearAbono(datosAbono);
 
       // Cerrar modal y recargar datos
       if (mostrarModal) mostrarModal(false);

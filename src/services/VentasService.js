@@ -1,23 +1,14 @@
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
+import { fetchAll } from './apiClient';
 
 const baseUrl = buildApiUrl('ventas/');
-
-// Configurar interceptores para mejor manejo de errores
-axios.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    console.error('Error en la respuesta:', error.response?.data);
-    return Promise.reject(error);
-  }
-);
 
 const VentasService = {
   async getAllVentas() {
     try {
-      const response = await axios.get(baseUrl);
-      return response.data?.results ?? response.data;
+      return await fetchAll(baseUrl);
     } catch (error) {
       console.error('Error al obtener ventas:', error);
       throw error;

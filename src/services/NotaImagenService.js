@@ -1,13 +1,13 @@
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
+import { fetchAll } from './apiClient';
 
 const API_URL = buildApiUrl('nota-imagenes/');
 
 const NotaImagenService = {
   getImagenesByNota: async (notaId) => {
-    const response = await axios.get(`${API_URL}?nota_id=${notaId}`);
-    return response.data?.results ?? response.data;
+    return fetchAll(API_URL, { nota_id: notaId });
   },
 
   subirImagen: async (notaId, imagen, esPrincipal = false, orden = 0) => {

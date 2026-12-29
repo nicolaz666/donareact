@@ -51,12 +51,12 @@ const InventarioUnidadesModal = ({ visible, onHide, productos = [] }) => {
       setError(null);
 
       try {
-        const [data, ventasData] = await Promise.all([
-          UnidadProductoService.getAllUnidadProductos(),
-          VentasService.getAllVentas(),
-        ]);
-        setUnidades(data || []);
-        setVentas(ventasData || []);
+        const data = await UnidadProductoService.getAllUnidadProductos();
+        // La unidad ya trae el cliente; las ventas solo hacen falta si el
+        // servidor devuelve la venta como un simple ID.
+        const faltaCliente = data.some(u => u.venta && typeof u.venta !== 'object');
+        setVentas(faltaCliente ? await VentasService.getAllVentas() : []);
+        setUnidades(data);
       } catch (err) {
         setError(err.message || 'Error al cargar unidades');
         setUnidades([]);
@@ -83,8 +83,7 @@ const InventarioUnidadesModal = ({ visible, onHide, productos = [] }) => {
       let clienteNombre = null;
       const ventaId = typeof u.venta === 'object' ? u.venta?.id : u.venta;
       if (ventaId) {
-        const venta = ventasMap.get(Number(ventaId));
-        const c = venta?.cliente;
+        const c = u.venta?.cliente ?? ventasMap.get(Number(ventaId))?.cliente;
         if (c) {
           clienteNombre = `${c.nombre || ''} ${c.apellido || ''}`.trim() || null;
         }
@@ -110,7 +109,7 @@ const InventarioUnidadesModal = ({ visible, onHide, productos = [] }) => {
     return conteo;
   }, [filas]);
 
-  const filtradas = filas.filter(f => {
+  const filtradas = useMemo(() => filas.filter(f => {
     const q = busqueda.toLowerCase();
     const coincideBusqueda = !q
       || f.nombreProducto.toLowerCase().includes(q)
@@ -119,7 +118,7 @@ const InventarioUnidadesModal = ({ visible, onHide, productos = [] }) => {
       || String(f.id).includes(q);
     const coincideEstado = filtroEstado === 'todos' || f.estado?.toLowerCase() === filtroEstado;
     return coincideBusqueda && coincideEstado;
-  });
+  }), [filas, busqueda, filtroEstado]);
 
   const filtros = [
     { key: 'todos', label: 'Todas', count: totales.total, color: '#475569', bg: '#f1f5f9' },

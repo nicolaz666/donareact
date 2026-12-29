@@ -26,11 +26,10 @@ const CategoriaForm = ({mostrarModal, cargarCategorias}) => {
       cargarCategorias(categoriasActualizadas)
       setNombre('');
       setTipo(null);
-      console.log("Formulario enviado")
       mostrarModal(false)
 
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
   };
 

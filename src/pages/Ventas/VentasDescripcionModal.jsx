@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import { StatusBadge } from "../../components/ui/table";
 import { formatearFecha, formatearNumero } from "../../utils/formatters";
 
@@ -21,7 +20,9 @@ const Chip = ({ children, color = 'gray' }) => {
 };
 
 /* ── PDF generator ── */
-const generarPDF = ({ rowData, abonosVenta, detallesVenta, totalAbonado }) => {
+const generarPDF = async ({ rowData, abonosVenta, detallesVenta, totalAbonado }) => {
+  // jsPDF es pesado: se descarga solo al generar el primer PDF
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = 210;
   const margin = 14;

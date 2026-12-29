@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, 
-  ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line 
+  ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts';
 
 import VentasService from '../services/VentasService';
@@ -69,11 +69,6 @@ function Home() {
       setProductos(productosData || []);
       setDetallesVentas(detallesData || []);
       
-      console.log('📊 Datos cargados:', { 
-        ventas: ventasData?.length, 
-        productos: productosData?.length,
-        detalles: detallesData?.length 
-      });
     } catch (error) {
       console.error('❌ Error cargando datos:', error);
       setError('Error al cargar los datos del dashboard');
@@ -118,7 +113,6 @@ function Home() {
 
     const resultado = Object.values(ventasPorMesMap);
     setVentasPorMes(resultado);
-    console.log('📈 Ventas por mes:', resultado);
   };
 
   /**
@@ -140,7 +134,6 @@ function Home() {
     setTotalSaldoAcumulado(totalAbonado);
     setTotalValorVentas(valorTotalVentas);
 
-    console.log('💰 Saldos calculados:', { totalAbonado, valorTotalVentas });
   };
 
   /**
@@ -186,7 +179,6 @@ function Home() {
     setSaldoAperosEntregar(saldoAperos);
     setSaldoQueSeDebe(saldoDebe);
 
-    console.log('📦 Resumen del mes:', { aperos, saldoAperos, saldoDebe });
   };
 
   /**
@@ -216,7 +208,6 @@ function Home() {
       .slice(0, 10); // Top 10 productos
 
     setProductosMasVendidos(resultado);
-    console.log('🏆 Productos más vendidos:', resultado);
   };
 
   /**

@@ -1,84 +1,90 @@
-// src/services/AuthService.js
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
 
 const API_URL = buildApiUrl('auth/');
 
+// Instancia sin los interceptores globales: un 401 al iniciar sesión o al
+// renovar el token no debe disparar otra renovación.
+const authHttp = axios.create();
+
+let renovacionEnCurso = null;
+
+const guardarSesion = (sesion) => localStorage.setItem('user', JSON.stringify(sesion));
+
 const AuthService = {
   async login(username, password) {
-    console.log('🔐 AuthService.login - Llamando al backend...');
-    
+    const { data } = await authHttp.post(`${API_URL}login/`, { username, password });
+
+    if (!data.access) throw new Error('Respuesta del servidor inválida');
+
+    guardarSesion({ access: data.access, refresh: data.refresh, user: data.user });
+    return data;
+  },
+
+  /**
+   * Pide un nuevo token de acceso. Si varias peticiones fallan a la vez,
+   * todas esperan la misma renovación.
+   */
+  refreshToken() {
+    renovacionEnCurso ??= this._renovar().finally(() => { renovacionEnCurso = null; });
+    return renovacionEnCurso;
+  },
+
+  async _renovar() {
+    const refresh = this.getCurrentUser()?.refresh;
+    if (!refresh) throw new SesionExpiradaError();
+
+    let access;
     try {
-      const response = await axios.post(`${API_URL}login/`, {
-        username,
-        password
-      });
-      
-      console.log('📡 Respuesta del servidor:', response.data);
-      
-      if (response.data.access) {
-        const userData = {
-          access: response.data.access,
-          refresh: response.data.refresh,
-          user: response.data.user
-        };
-        
-        localStorage.setItem('user', JSON.stringify(userData));
-        console.log('💾 Usuario guardado en localStorage:', userData);
-        console.log('✅ Login exitoso');
-        
-        return response.data;
-      } else {
-        console.error('❌ Respuesta sin token access');
-        throw new Error('Respuesta del servidor inválida');
-      }
+      const { data } = await authHttp.post(`${API_URL}token/refresh/`, { refresh });
+      access = data.access;
     } catch (error) {
-      console.error('❌ Error en login:', error);
+      // Solo un rechazo del servidor cierra la sesión; un fallo de red, no.
+      if ([400, 401, 422].includes(error.response?.status)) throw new SesionExpiradaError();
       throw error;
     }
+    if (!access) throw new SesionExpiradaError();
+
+    // La sesión pudo cerrarse o cambiar mientras se renovaba.
+    const actual = this.getCurrentUser();
+    if (actual?.refresh !== refresh) throw new SesionExpiradaError();
+
+    guardarSesion({ ...actual, access });
+    return access;
   },
 
   logout() {
-    console.log('🚪 Cerrando sesión...');
     localStorage.removeItem('user');
     window.location.href = '/login';
   },
 
   getCurrentUser() {
     const userStr = localStorage.getItem('user');
-    
-    if (!userStr) {
-      console.log('👤 No hay usuario en localStorage');
-      return null;
-    }
-    
+    if (!userStr) return null;
+
     try {
-      const user = JSON.parse(userStr);
-      console.log('👤 Usuario desde localStorage:', user);
-      return user;
-    } catch (e) {
-      console.error('❌ Error parseando usuario:', e);
+      return JSON.parse(userStr);
+    } catch {
       localStorage.removeItem('user');
       return null;
     }
   },
 
   isAuthenticated() {
-    const user = this.getCurrentUser();
-    const isAuth = !!user?.access;
-    console.log('🔐 isAuthenticated check:', {
-      hasUser: !!user,
-      hasAccess: !!user?.access,
-      isAuth
-    });
-    return isAuth;
+    return !!this.getAccessToken();
   },
 
   getAccessToken() {
-    const user = this.getCurrentUser();
-    return user?.access || null;
+    return this.getCurrentUser()?.access || null;
   }
 };
+
+export class SesionExpiradaError extends Error {
+  constructor() {
+    super('La sesión expiró');
+    this.name = 'SesionExpiradaError';
+  }
+}
 
 export default AuthService;

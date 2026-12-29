@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import UnidadProductoService from '../../services/UnidadProductoService';
+import { miniatura } from '../../utils/imagenes';
 
 function getPrincipalImage(imagenes) {
   return imagenes?.find(i => i.es_principal)?.imagen || imagenes?.[0]?.imagen || null;
@@ -22,7 +23,7 @@ function Thumbnail({ src, alt, FallbackIcon }) {
   return (
     <div className="w-11 h-11 rounded-lg overflow-hidden border border-gray-200 flex-shrink-0 bg-gray-50 flex items-center justify-center">
       {src ? (
-        <img src={src} alt={alt} className="w-full h-full object-cover" />
+        <img src={miniatura(src)} alt={alt} loading="lazy" decoding="async" className="w-full h-full object-cover" />
       ) : (
         <FallbackIcon />
       )}
@@ -232,8 +233,7 @@ function VentasFormSelector({ productos = [], onAddProduct, refreshTrigger }) {
   const cargarUnidadesDisponibles = async () => {
     setLoading(true);
     try {
-      const todas = await UnidadProductoService.getAllUnidadProductos();
-      setUnidadesDisponibles(todas.filter(u => u.estado === 'disponible'));
+      setUnidadesDisponibles(await UnidadProductoService.getUnidades({ estado: 'disponible' }));
     } catch (error) {
       console.error('❌ Error cargando unidades:', error);
     } finally {

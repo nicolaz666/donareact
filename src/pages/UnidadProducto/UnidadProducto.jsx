@@ -16,49 +16,7 @@ const UnidadProducto = ({ visible, onHide, producto }) => {
       setError(null);
       
       try {
-        console.log('🔍 Producto seleccionado:', producto);
-        
-        const data = await UnidadProductoService.getAllUnidadProductos();
-        console.log('📦 Todas las unidades cargadas:', data);
-        
-        if (!data || data.length === 0) {
-          console.warn('⚠️ No hay unidades en el sistema');
-          setUnidades([]);
-          return;
-        }
-
-        // Debuggear la primera unidad para ver su estructura
-        console.log('🔬 Estructura de primera unidad:', data[0]);
-        console.log('🔬 Tipo de u.producto:', typeof data[0].producto);
-        console.log('🔬 Valor de u.producto:', data[0].producto);
-
-        // Filtrar por producto - probando diferentes estructuras
-        let filtradas;
-        
-        // Caso 1: producto es un objeto completo (nested object)
-        if (data[0].producto && typeof data[0].producto === 'object' && data[0].producto.id) {
-          filtradas = data.filter(u => Number(u.producto.id) === Number(producto.id));
-          console.log('✅ Filtrando por objeto producto con ID');
-        }
-        // Caso 2: producto es un ID directo (número)
-        else if (typeof data[0].producto === 'number') {
-          filtradas = data.filter(u => Number(u.producto) === Number(producto.id));
-          console.log('✅ Filtrando por ID directo');
-        }
-        // Caso 3: producto es un string con el ID
-        else if (typeof data[0].producto === 'string') {
-          filtradas = data.filter(u => Number(u.producto) === Number(producto.id));
-          console.log('✅ Filtrando por string ID');
-        }
-        else {
-          console.error('❌ Estructura de producto no reconocida');
-          filtradas = [];
-        }
-
-        console.log(`📊 Unidades filtradas: ${filtradas.length} de ${data.length}`);
-        console.log('📋 Unidades que coinciden:', filtradas);
-        
-        setUnidades(filtradas);
+        setUnidades(await UnidadProductoService.getUnidades({ producto: producto.id }));
       } catch (err) {
         console.error('❌ Error cargando unidades:', err);
         setError(err.message || 'Error al cargar unidades');

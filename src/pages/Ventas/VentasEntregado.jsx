@@ -17,7 +17,6 @@ const BotonEntregado = ({ rowdata, onUpdate }) => {
         new Date().toISOString()
       );
 
-      console.log('Venta actualizada:', response);
 
       // Callback para actualizar la tabla o componente padre
       if (onUpdate) {

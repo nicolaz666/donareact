@@ -23,7 +23,6 @@ export default function Header() {
       rejectLabel: 'Cancelar',
       acceptClassName: 'p-button-danger',
       accept: () => {
-        console.log('🚪 Cerrando sesión...')
         
         // Cerrar sesión
         AuthService.logout()
@@ -31,10 +30,8 @@ export default function Header() {
         // Redirigir al login
         navigate('/login', { replace: true })
         
-        console.log('✅ Sesión cerrada')
       },
       reject: () => {
-        console.log('❌ Cierre de sesión cancelado')
       }
     })
   }

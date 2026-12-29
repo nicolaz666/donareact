@@ -10,6 +10,8 @@ import { Edit2, Trash2, Package, PlusCircle, ChevronLeft, ChevronRight, Search, 
 import ImagenesModal from "./Imagenesmodal";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
+import { formatearPrecio as formatPrice } from "../../utils/formatters";
+import { miniatura } from "../../utils/imagenes";
 
 // ── Color badge config ────────────────────────────────────────────
 const COLOR_PALETTE = {
@@ -90,7 +92,9 @@ const ProductImage = ({ imagenes }) => {
     >
       {principal ? (
         <img
-          src={principal.imagen}
+          src={miniatura(principal.imagen)}
+          loading="lazy"
+          decoding="async"
           alt="producto"
           style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
@@ -156,9 +160,6 @@ const ProductoTable = () => {
 
   const totalPages = Math.ceil(filtered.length / rowsPerPage);
   const paginated = filtered.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
-
-  const formatPrice = (price) =>
-    new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(price);
 
   return (
     <div

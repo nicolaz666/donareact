@@ -16,7 +16,6 @@ function Login() {
   // Verificar si ya está autenticado al cargar el componente
   useEffect(() => {
     if (AuthService.isAuthenticated()) {
-      console.log('✅ Ya está autenticado, redirigiendo...');
       navigate('/', { replace: true });
     }
   }, [navigate]);
@@ -47,26 +46,21 @@ function Login() {
     setLoading(true);
 
     try {
-      console.log('🔐 Intentando login con:', formData.username);
       
-      const response = await AuthService.login(
+      await AuthService.login(
         formData.username,
         formData.password
       );
       
-      console.log('✅ Login exitoso:', response);
       
       // Verificar que se guardó correctamente
       const isAuth = AuthService.isAuthenticated();
-      console.log('🔐 Autenticado:', isAuth);
       
       if (isAuth) {
-        console.log('🚀 Redirigiendo a home...');
         navigate('/', { replace: true });
       }
       
     } catch (error) {
-      console.error('❌ Error en login:', error);
       
       // Manejar diferentes tipos de errores
       if (error.response?.status === 400 || error.response?.status === 401) {

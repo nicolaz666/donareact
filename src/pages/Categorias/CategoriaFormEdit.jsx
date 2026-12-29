@@ -17,14 +17,13 @@ function CategoriaFormEdit({rowData, setRowDataEditar, cargarCategorias, mostrar
     // Procesar el formulario
     try {
 
-      const response = await CategoriaService.actualizarCategoria(rowData.id, rowData)
+      await CategoriaService.actualizarCategoria(rowData.id, rowData)
       const categoriasActualizadas = await CategoriaService.getAllCategorias()
       cargarCategorias(categoriasActualizadas)
-      console.log(response)
       mostrarModal(false)
 
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
   };
 

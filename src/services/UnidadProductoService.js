@@ -1,13 +1,23 @@
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
+import { fetchAll } from './apiClient';
 
 const baseUrl = buildApiUrl('unidadproductos/');
 
 const UnidadProductoService = {
   async getAllUnidadProductos() {
-    const response = await axios.get(baseUrl);
-    return response.data?.results ?? response.data;
+    return fetchAll(baseUrl);
+  },
+
+  /** filtros: { producto, estado } */
+  async getUnidades(filtros) {
+    const unidades = await fetchAll(baseUrl, filtros);
+    // Filtra también aquí por si el servidor aún no soporta los filtros
+    return unidades.filter(u =>
+      (!filtros.producto || Number(u.producto?.id ?? u.producto) === Number(filtros.producto)) &&
+      (!filtros.estado || u.estado === filtros.estado)
+    );
   },
 
   async crearUnidadProducto(unidad) {
@@ -32,20 +42,17 @@ const UnidadProductoService = {
 
   async actualizarEstado(id, nuevoEstado) {
   try {
-    console.log(`🔄 Actualizando unidad #${id} a estado: ${nuevoEstado}`);
     
     const response = await axios.patch(`${baseUrl}${id}/`, {
       estado: nuevoEstado
     });
     
-    console.log('✅ Unidad actualizada:', response.data);
     return response.data;
   } catch (error) {
     console.error('❌ Error en actualizarEstado:', error.response?.data || error.message);
     
     // Si PATCH falla, intentar con PUT
     if (error.response?.status === 405) {
-      console.log('⚠️ PATCH no soportado, intentando con PUT...');
       const unidadActual = await this.getUnidadProductoById(id);
       const unidadActualizada = {
         ...unidadActual,

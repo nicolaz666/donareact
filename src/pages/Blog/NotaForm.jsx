@@ -24,7 +24,7 @@ const NotaForm = ({ mostrarModal, cargarNotas }) => {
       setPublicado(true);
       mostrarModal(false);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     } finally {
       setEnviando(false);
     }

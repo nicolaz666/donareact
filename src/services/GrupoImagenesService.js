@@ -1,14 +1,14 @@
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
+import { fetchAll } from './apiClient';
 
 const API_URL = buildApiUrl('grupo-imagenes/');
 
 const GrupoImagenesService = {
   
   getImagenesByProducto: async (productoId) => {
-    const response = await axios.get(`${API_URL}?producto_id=${productoId}`);
-    return response.data;
+    return fetchAll(API_URL, { producto_id: productoId });
   },
 
   subirImagen: async (productoId, imagen, esPrincipal = false, descripcion = '') => {

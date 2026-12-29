@@ -1,45 +1,42 @@
 import axios from 'axios';
-import AuthService from './AuthService';
+import AuthService, { SesionExpiradaError } from './AuthService';
+import { limpiarCache } from './apiClient';
 
-// Interceptor para agregar token a todas las peticiones
-axios.interceptors.request.use(
-  (config) => {
-    const token = AuthService.getAccessToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
+const esEscritura = (config) => !['get', 'head', 'options'].includes(config?.method?.toLowerCase() ?? 'get');
 
-// Interceptor para manejar errores 401 y refrescar token
+// Agrega el token a todas las peticiones
+axios.interceptors.request.use((config) => {
+  const token = AuthService.getAccessToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
 axios.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (esEscritura(response.config)) limpiarCache();
+    return response;
+  },
   async (error) => {
-    const originalRequest = error.config;
+    const original = error.config;
+    // Una escritura que falló pudo aplicarse igual en el servidor (p. ej. timeout)
+    if (esEscritura(original)) limpiarCache();
 
-    // Si el error es 401 y no hemos intentado refrescar el token
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
+    if (error.response?.status !== 401 || !original || original._retry) {
+      return Promise.reject(error);
+    }
+    original._retry = true;
 
-      try {
-        const newToken = await AuthService.refreshToken();
-        if (newToken) {
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          return axios(originalRequest);
-        }
-      } catch (refreshError) {
-        // Si falla el refresh, redirigir a login
-        AuthService.logout();
-        window.location.href = '/login';
-        return Promise.reject(refreshError);
-      }
+    try {
+      // Si otra petición ya renovó el token, basta con repetir esta
+      const usado = original.headers?.Authorization;
+      const actual = AuthService.getAccessToken();
+      if (!actual || usado === `Bearer ${actual}`) await AuthService.refreshToken();
+    } catch (refreshError) {
+      if (refreshError instanceof SesionExpiradaError) AuthService.logout();
+      return Promise.reject(refreshError);
     }
 
-    return Promise.reject(error);
+    return axios(original);
   }
 );
 

@@ -1,27 +1,24 @@
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
+import { fetchAll } from './apiClient';
 
 const baseUrl = buildApiUrl('detalles-ventas/');
-
-// Configurar interceptores para mejor manejo de errores
-axios.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    console.error('Error en la respuesta:', error.response?.data);
-    return Promise.reject(error);
-  }
-);
 
 const detalleVentasService = {
   async getAllDetalleVentas() {
     try {
-      const response = await axios.get(baseUrl);
-      return response.data?.results ?? response.data;
+      return await fetchAll(baseUrl);
     } catch (error) {
       console.error('Error al obtener ventas:', error);
       throw error;
     }
+  },
+
+  async getDetallesByVenta(ventaId) {
+    const detalles = await fetchAll(baseUrl, { venta: ventaId });
+    // Filtra también aquí por si el servidor aún no soporta ?venta=
+    return detalles.filter(d => Number(d.venta) === Number(ventaId));
   },
 
   async crearDetalleVenta(venta) {

@@ -1,17 +1,11 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { BrowserRouter, Route, Routes, Navigate, Outlet } from "react-router-dom"
 import Layout from "./components/Layout"
-import Home from "./pages/Home"
-import Clientes from "./pages/Clientes"
-import Categorias from "./pages/Categorias/Categorias"
-import MostrarVentas from "./pages/MostrarVentas"
-import Producto from "./pages/Productos/Producto"
-import Banner from "./pages/Banner/Banner"
-import Blog from "./pages/Blog/Blog"
 import AuthService from './services/AuthService';
 import './services/axiosConfig';
 import Login from './pages/Auth/Login';
 import StartupLoader from './components/StartupLoader';
+import { Home, Clientes, Categorias, MostrarVentas, Producto, Banner, Blog } from './paginas';
 
 function ProtectedRoute() {
   return AuthService.isAuthenticated()
@@ -21,10 +15,11 @@ function ProtectedRoute() {
 
 function App() {
   const [serverReady, setServerReady] = useState(false);
+  const handleReady = useCallback(() => setServerReady(true), []);
 
   return (
     <>
-      {!serverReady && <StartupLoader onReady={() => setServerReady(true)} />}
+      {!serverReady && <StartupLoader onReady={handleReady} />}
 
       <BrowserRouter future={{ v7_startTransition: true }}>
         <Routes>

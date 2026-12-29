@@ -11,12 +11,11 @@ function NotaFormEdit({ rowData, setRowDataEditar, cargarNotas, mostrarModal }) 
     e.preventDefault();
     try {
       setEnviando(true);
-      const response = await NotaService.actualizarNota(rowData.id, rowData);
+      await NotaService.actualizarNota(rowData.id, rowData);
       await cargarNotas();
-      console.log(response);
       mostrarModal(false);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     } finally {
       setEnviando(false);
     }

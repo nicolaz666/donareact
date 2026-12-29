@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import VentasService from "../../services/VentasService";
 import AbonoService from "../../services/AbonoService";
 import detalleVentasService from "../../services/detallleVentasService";
@@ -42,15 +42,9 @@ const VentasTable = () => {
   const descripcionRequestIdRef = useRef(0);
   const unidadesRequestIdRef = useRef(0);
 
-  const normalizeData = (res) => {
-    if (res === undefined || res === null) return [];
-    return res.data ?? res ?? [];
-  };
-
   const cargarVentas = async () => {
     try {
-      const response = await VentasService.getAllVentas();
-      setVentas(normalizeData(response));
+      setVentas(await VentasService.getAllVentas());
     } catch (error) {
       console.error("Error al cargar ventas:", error);
     }
@@ -73,15 +67,13 @@ const VentasTable = () => {
     const requestId = descripcionRequestIdRef.current;
     setLoadingDescripcion(true);
     try {
-      const abonosFiltrados = normalizeData(await AbonoService.getAllAbonos())
-        .filter(a => Number(a.venta) === Number(ventaId));
+      const [abonos, detalles] = await Promise.all([
+        AbonoService.getAbonosByVenta(ventaId),
+        detalleVentasService.getDetallesByVenta(ventaId),
+      ]);
       if (descripcionRequestIdRef.current !== requestId) return;
-      setAbonosVenta(abonosFiltrados);
-
-      const detallesFiltrados = normalizeData(await detalleVentasService.getAllDetalleVentas())
-        .filter(d => Number(d.venta) === Number(ventaId));
-      if (descripcionRequestIdRef.current !== requestId) return;
-      setDetallesVenta(detallesFiltrados);
+      setAbonosVenta(abonos);
+      setDetallesVenta(detalles);
     } catch (error) {
       console.error('Error al cargar datos de descripción:', error);
       if (descripcionRequestIdRef.current === requestId) {
@@ -99,16 +91,7 @@ const VentasTable = () => {
     setLoadingUnidades(true);
     setProductoSeleccionado(productoInfo);
     try {
-      const todas = normalizeData(await UnidadProductoService.getAllUnidadProductos());
-      let filtradas = [];
-      if (todas.length > 0) {
-        const primera = todas[0];
-        if (typeof primera.producto === 'object' && primera.producto?.id) {
-          filtradas = todas.filter(u => Number(u.producto.id) === Number(productoId) && u.estado === 'vendido');
-        } else {
-          filtradas = todas.filter(u => Number(u.producto) === Number(productoId) && u.estado === 'vendido');
-        }
-      }
+      const filtradas = await UnidadProductoService.getUnidades({ producto: productoId, estado: 'vendido' });
       if (unidadesRequestIdRef.current !== requestId) return;
       setUnidadesProducto(filtradas);
       setMostrarModalUnidades(true);

@@ -164,7 +164,6 @@ function VentasForm({ mostrarModal, cargarVentas }) {
    * Maneja tanto plantillas como unidades específicas.
    */
   const handleAddProduct = (id, tipo, dataCompleta) => {
-    console.log('🎯 Agregando producto:', { id, tipo, dataCompleta });
 
     let nuevoProducto;
 
@@ -210,7 +209,6 @@ function VentasForm({ mostrarModal, cargarVentas }) {
       };
     }
 
-    console.log('✅ Producto agregado:', nuevoProducto);
     setSelectedProducts(prev => [...prev, nuevoProducto]);
     
     if (errors.selectedProducts) {
@@ -286,7 +284,6 @@ function VentasForm({ mostrarModal, cargarVentas }) {
         }))
       });
 
-      console.log('✅ Venta creada con detalles:', responseVenta);
 
       // 2. Crear el abono (si hay)
       if (abono > 0) {
@@ -294,7 +291,6 @@ function VentasForm({ mostrarModal, cargarVentas }) {
           monto_abonado: abono,
           venta: responseVenta.id,
         });
-        console.log('✅ Abono registrado');
       }
 
       // 3. Trigger refresh de unidades disponibles
@@ -303,7 +299,6 @@ function VentasForm({ mostrarModal, cargarVentas }) {
       // 4. ✅ RECARGAR LA TABLA DE VENTAS
       if (cargarVentas) {
         await cargarVentas();
-        console.log('✅ Tabla de ventas recargada');
       }
       
       // 5. Mostrar mensaje de éxito

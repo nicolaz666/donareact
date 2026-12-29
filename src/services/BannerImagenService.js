@@ -1,13 +1,13 @@
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
+import { fetchAll } from './apiClient';
 
 const API_URL = buildApiUrl('banner-imagenes/');
 
 const BannerImagenService = {
   getImagenesByBanner: async (bannerId) => {
-    const response = await axios.get(`${API_URL}?banner_id=${bannerId}`);
-    return response.data?.results ?? response.data;
+    return fetchAll(API_URL, { banner_id: bannerId });
   },
 
   subirImagen: async (bannerId, imagen, orden = 0) => {

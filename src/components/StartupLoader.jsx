@@ -4,20 +4,19 @@ import { buildApiUrl } from '../config/api';
 const PING_URL = buildApiUrl('ping/');
 const POLL_MS  = 3000;  // intento cada 3 s
 const TICK_MS  = 400;   // actualiza la barra cada 400 ms
+const ESPERA_MS = 800;  // si responde antes, no se muestra la pantalla
 const MAX_AUTO = 88;    // tope antes de recibir respuesta
 
 export default function StartupLoader({ onReady }) {
   const [progress, setProgress] = useState(0);
   const [fase, setFase]         = useState('Iniciando servidor…');
-  const [visible, setVisible]   = useState(true);
+  const [visible, setVisible]   = useState(false);
 
   const progressRef = useRef(0);
-  const readyRef    = useRef(false);
 
   /* ── Simula progreso hasta MAX_AUTO ─────────────── */
   useEffect(() => {
     const tick = setInterval(() => {
-      if (readyRef.current) return;
       progressRef.current = progressRef.current + (MAX_AUTO - progressRef.current) * 0.045;
       const p = Math.min(Math.round(progressRef.current), MAX_AUTO);
       setProgress(p);
@@ -30,40 +29,30 @@ export default function StartupLoader({ onReady }) {
     return () => clearInterval(tick);
   }, []);
 
-  /* ── Sondea /api/ping/ ──────────────────────────── */
+  /* ── Sondea /api/ping/ hasta la primera respuesta ─ */
   useEffect(() => {
     let alive = true;
+    let reintento;
 
     const ping = async () => {
       try {
         await fetch(PING_URL, { signal: AbortSignal.timeout(5000) });
-        if (!alive) return;
-        readyRef.current = true;
-        setFase('¡Conectado!');
-
-        // Anima de donde está hasta 100 %
-        let p = progressRef.current;
-        const fill = setInterval(() => {
-          p = Math.min(p + 4, 100);
-          progressRef.current = p;
-          setProgress(Math.round(p));
-          if (p >= 100) {
-            clearInterval(fill);
-            setTimeout(() => {
-              setVisible(false);
-              setTimeout(onReady, 350); // espera el fade-out
-            }, 450);
-          }
-        }, 30);
+        if (alive) onReady();
       } catch {
         // servidor todavía no responde, seguir esperando
+        if (alive) reintento = setTimeout(ping, POLL_MS);
       }
     };
 
     ping();
-    const id = setInterval(ping, POLL_MS);
-    return () => { alive = false; clearInterval(id); };
+    return () => { alive = false; clearTimeout(reintento); };
   }, [onReady]);
+
+  /* ── Solo se muestra si el servidor tarda ───────── */
+  useEffect(() => {
+    const id = setTimeout(() => setVisible(true), ESPERA_MS);
+    return () => clearTimeout(id);
+  }, []);
 
   if (!visible) return null;
 
@@ -73,8 +62,6 @@ export default function StartupLoader({ onReady }) {
       display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
       background: '#0f172a',
-      transition: 'opacity 0.35s ease',
-      opacity: visible ? 1 : 0,
     }}>
 
       {/* Logo / marca */}
@@ -123,7 +110,7 @@ export default function StartupLoader({ onReady }) {
         </div>
 
         <p style={{ color: '#334155', fontSize: 11, marginTop: 14, textAlign: 'center' }}>
-          El servidor en Render tarda ~30 s en activarse tras inactividad
+          El servidor está tardando en responder
         </p>
       </div>
 

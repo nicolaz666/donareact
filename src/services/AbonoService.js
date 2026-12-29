@@ -1,14 +1,20 @@
 import axios from "axios";
 
 import { buildApiUrl } from "../config/api";
+import { fetchAll } from './apiClient';
 
 const baseUrl = buildApiUrl("abonos/");
 
 const AbonoService = {
 
     async getAllAbonos(){
-      const response = await axios.get(baseUrl);
-      return response.data?.results ?? response.data;
+      return fetchAll(baseUrl);
+    },
+
+    async getAbonosByVenta(ventaId){
+      const abonos = await fetchAll(baseUrl, { venta: ventaId });
+      // Filtra también aquí por si el servidor aún no soporta ?venta=
+      return abonos.filter(a => Number(a.venta) === Number(ventaId));
     },
 
     async crearAbono(abono){

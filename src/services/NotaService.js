@@ -1,13 +1,13 @@
 import axios from 'axios';
 
 import { buildApiUrl } from '../config/api';
+import { fetchAll } from './apiClient';
 
 const baseUrl = buildApiUrl('notas/');
 
 const NotaService = {
   async getAllNotas() {
-    const response = await axios.get(baseUrl);
-    return response.data?.results ?? response.data;
+    return fetchAll(baseUrl);
   },
 
   async getNotaById(id) {
